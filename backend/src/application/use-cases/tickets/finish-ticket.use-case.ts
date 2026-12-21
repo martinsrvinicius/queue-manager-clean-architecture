@@ -25,7 +25,7 @@ export class FinishTicketUseCase {
   ) {}
 
   async execute(input: FinishTicketInput): Promise<FinishTicketOutput> {
-    const finished = await this.ticketRepository.finishTicket(input.ticketId);
+    const finished = await this.ticketRepository.finishTicket(input.ticketId, input.tenantId);
 
     // NOVO: Emite via WebSocket
     this.wsGateway.emitToQueue('ticket.finished', {

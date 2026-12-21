@@ -26,10 +26,15 @@ export class CreateTicketUseCase {
   ) {}
 
   async execute(input: CreateTicketInput): Promise<CreateTicketOutput> {
+    const customerName = input.customerName?.trim();
+    if (!customerName) {
+      throw new Error('customerName is required');
+    }
+
     const ticketData: CreateTicketData = {
       tenantId: input.tenantId,
       queueId: input.queueId,
-      customerName: input.customerName,
+      customerName,
       status: 'WAITING',
     };
 

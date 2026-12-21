@@ -24,6 +24,8 @@ export class FinishTicketController {
         res.status(400).json({ error: 'Validation failed', details: error.errors });
       } else if (error instanceof Error && error.message.includes('not found')) {
         res.status(404).json({ error: error.message });
+      } else if (error instanceof Error && error.message.includes('is not CALLING')) {
+        res.status(409).json({ error: error.message });
       } else {
         console.error('FinishTicketController error:', error);
         res.status(500).json({ error: 'Internal server error' });

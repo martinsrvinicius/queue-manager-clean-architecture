@@ -18,7 +18,6 @@ out/
 coverage/
 .nyc_output/
 *.tsbuildinfo
-package-lock.json
 yarn.lock
 pnpm-lock.yaml
 .turbo/

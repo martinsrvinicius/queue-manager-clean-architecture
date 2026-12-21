@@ -25,5 +25,5 @@ export interface ITicketRepository {
 
   callNextTicket(ticketId: string): Promise<TicketModel>;
 
-  finishTicket(ticketId: string): Promise<TicketModel>;
+  finishTicket(ticketId: string, tenantId: string): Promise<TicketModel>;
 }

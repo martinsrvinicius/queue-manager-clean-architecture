@@ -1,72 +1,85 @@
-import { ITicketRepository, CreateTicketData, TicketModel } from '../../../application/interfaces/ticket-repository.interface';
-import { Ticket } from '../../../domain/entities/ticket.entity';
+import {
+  ITicketRepository,
+  CreateTicketData,
+  TicketModel,
+} from '../../../application/interfaces/ticket-repository.interface';
 
-let currentId = 1;
-let currentNumber = 1;
-const tickets: TicketModel[] = [];
-
+/**
+ * In-memory adapter used by the automated tests (and usable for local
+ * experiments without PostgreSQL). State is per instance so tests and
+ * tenants never leak into each other, and ticket numbers are sequential
+ * per tenant + queue, matching the Prisma adapter's contract.
+ */
 export class InMemoryTicketRepository implements ITicketRepository {
+  private tickets: TicketModel[] = [];
+  private currentId = 1;
+
   async create(data: CreateTicketData): Promise<TicketModel> {
+    const lastNumber = this.tickets
+      .filter((t) => t.tenantId === data.tenantId && t.queueId === data.queueId)
+      .reduce((max, t) => Math.max(max, t.number), 0);
+
     const ticket: TicketModel = {
-      id: `ticket-${Date.now()}-${currentId++}`,
+      id: `ticket-${Date.now()}-${this.currentId++}`,
       tenantId: data.tenantId,
       queueId: data.queueId,
-      number: currentNumber++,
+      number: lastNumber + 1,
       customerName: data.customerName,
       status: data.status,
       createdAt: new Date(),
     };
 
-    tickets.push(ticket);
-    console.log('[IN-MEMORY] Created ticket:', ticket);
-
-    return ticket;
+    this.tickets.push(ticket);
+    return { ...ticket };
   }
 
-  async findNextWaiting(tenantId: string, queueId: string): Promise<TicketModel | null> {
-    const nextWaiting = tickets.find(
-      t => t.tenantId === tenantId && 
-           t.queueId === queueId && 
-           t.status === 'WAITING'
-    );
+  async findNextWaiting(
+    tenantId: string,
+    queueId: string,
+  ): Promise<TicketModel | null> {
+    const nextWaiting = this.tickets
+      .filter(
+        (t) =>
+          t.tenantId === tenantId &&
+          t.queueId === queueId &&
+          t.status === 'WAITING',
+      )
+      .sort((a, b) => a.number - b.number)[0];
 
-    if (nextWaiting) {
-      console.log('[IN-MEMORY] Found next waiting ticket:', nextWaiting);
-    }
-
-    return nextWaiting || null;
+    return nextWaiting ? { ...nextWaiting } : null;
   }
 
   async callNextTicket(ticketId: string): Promise<TicketModel> {
-    const ticketIndex = tickets.findIndex(t => t.id === ticketId);
-    if (ticketIndex === -1) {
+    const ticket = this.tickets.find((t) => t.id === ticketId);
+    if (!ticket) {
       throw new Error(`Ticket ${ticketId} not found`);
     }
-
-    tickets[ticketIndex] = {
-      ...tickets[ticketIndex],
-      status: 'CALLING' as const,
-      calledAt: new Date(),
-    };
-
-    console.log('[IN-MEMORY] Called ticket:', tickets[ticketIndex]);
-    return tickets[ticketIndex];
-  }
-
-    async finishTicket(ticketId: string): Promise<TicketModel> {
-    const ticketIndex = tickets.findIndex(t => t.id === ticketId);
-    if (ticketIndex === -1) {
-      throw new Error(`Ticket ${ticketId} not found`);
+    if (ticket.status !== 'WAITING') {
+      throw new Error(
+        `Ticket ${ticketId} is not WAITING (current status: ${ticket.status})`,
+      );
     }
 
-    tickets[ticketIndex] = {
-      ...tickets[ticketIndex],
-      status: 'FINISHED' as const,
-      finishedAt: new Date(),
-    };
-
-    console.log('[IN-MEMORY] Finished ticket:', tickets[ticketIndex]);
-    return tickets[ticketIndex];
+    ticket.status = 'CALLING';
+    ticket.calledAt = new Date();
+    return { ...ticket };
   }
 
+  async finishTicket(ticketId: string, tenantId: string): Promise<TicketModel> {
+    const ticket = this.tickets.find(
+      (t) => t.id === ticketId && t.tenantId === tenantId,
+    );
+    if (!ticket) {
+      throw new Error(`Ticket ${ticketId} not found`);
+    }
+    if (ticket.status !== 'CALLING') {
+      throw new Error(
+        `Ticket ${ticketId} is not CALLING (current status: ${ticket.status})`,
+      );
+    }
+
+    ticket.status = 'FINISHED';
+    ticket.finishedAt = new Date();
+    return { ...ticket };
+  }
 }

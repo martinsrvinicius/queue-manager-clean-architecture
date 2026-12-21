@@ -51,8 +51,9 @@ export class Ticket {
   }
 
   get waitingTimeMs(): number {
-    return this.props.status === 'FINISHED' 
-      ? this.props.calledAt!.getTime() - this.props.createdAt.getTime()
-      : 0;
+    if (!this.props.calledAt) {
+      return 0;
+    }
+    return this.props.calledAt.getTime() - this.props.createdAt.getTime();
   }
 }

@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { useQueue } from '../hooks/useQueue';
 
 interface Props {
@@ -8,7 +7,6 @@ interface Props {
 
 export default function DoctorView({ tenantId, queueId }: Props) {
   const { callNextTicket, finishTicket, tickets, isConnected } = useQueue(tenantId, queueId);
-  const [selectedTicket, setSelectedTicket] = useState<string | null>(null);
 
   const callingTicket = tickets.find(t => t.status === 'CALLING');
 
@@ -35,7 +33,6 @@ export default function DoctorView({ tenantId, queueId }: Props) {
           className="btn" 
           onClick={() => {
             finishTicket(callingTicket.ticketId);
-            setSelectedTicket(null);
           }}
           disabled={!isConnected}
         >

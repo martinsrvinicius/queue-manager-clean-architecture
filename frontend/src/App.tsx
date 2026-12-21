@@ -117,9 +117,8 @@ function App() {
             <p>Full-Stack Developer | Clean Architecture</p>
           </div>
           <div className="footer-section">
-            <p><strong>Email:</strong> <a href="mailto:your.email@example.com">your.email@example.com</a></p>
-            <p><strong>GitHub:</strong> <a href="https://github.com/yourprofile" target="_blank" rel="noopener noreferrer">github.com/yourprofile</a></p>
-            <p><strong>LinkedIn:</strong> <a href="https://linkedin.com/in/yourprofile" target="_blank" rel="noopener noreferrer">linkedin.com/in/yourprofile</a></p>
+            <p><strong>GitHub:</strong> <a href="https://github.com/martinsrvinicius" target="_blank" rel="noopener noreferrer">github.com/martinsrvinicius</a></p>
+            <p><strong>LinkedIn:</strong> <a href="https://www.linkedin.com/in/martinsrvinicius" target="_blank" rel="noopener noreferrer">linkedin.com/in/martinsrvinicius</a></p>
           </div>
         </div>
       </footer>
