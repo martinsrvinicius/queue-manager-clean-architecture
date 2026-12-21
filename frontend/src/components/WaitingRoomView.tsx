@@ -6,7 +6,7 @@ interface Props {
 }
 
 export default function WaitingRoomView({ tenantId, queueId }: Props) {
-  const { tickets, isConnected } = useQueue(tenantId, queueId);
+  const { tickets } = useQueue(tenantId, queueId);
 
   const waitingTickets = tickets.filter(t => t.status === 'WAITING');
   const callingTickets = tickets.filter(t => t.status === 'CALLING');

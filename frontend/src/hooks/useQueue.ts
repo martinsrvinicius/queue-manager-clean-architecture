@@ -15,7 +15,7 @@ interface QueueMetrics {
 }
 
 export const useQueue = (tenantId: string, queueId: string) => {
-  const [socket, setSocket] = useState<Socket | null>(null);
+  const [, setSocket] = useState<Socket | null>(null);
   const [tickets, setTickets] = useState<Ticket[]>([]);
   const [metrics, setMetrics] = useState<QueueMetrics>({ waitingCount: 0, callingCount: 0, finishedCount: 0 });
   const [isConnected, setIsConnected] = useState(false);
